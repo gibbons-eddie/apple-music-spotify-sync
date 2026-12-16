@@ -353,10 +353,11 @@ def _write_unmatched(unmatched: list[dict], playlist_name: str):
             f.write(f"  {t['name']} — {t['artist']} (album: {t.get('album', '')})\n")
 
 
-def _write_review_report(playlists: list[dict]):
+def _write_review_report(playlists: list[dict], dry_run: bool = False):
     REPORTS_DIR.mkdir(exist_ok=True)
     report = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "dry_run": dry_run,
         "playlists": playlists,
     }
     NEEDS_REVIEW_FILE.write_text(json.dumps(report, indent=2, ensure_ascii=False))
@@ -484,7 +485,7 @@ def main():
         playlist_history.save(history)
         logger.info("Pending review: %d", len(pending))
 
-    _write_review_report(report_playlists)
+    _write_review_report(report_playlists, dry_run=args.dry_run)
 
     if failed:
         logger.error("Sync failed for %d playlist(s): %s", len(failed), ", ".join(failed))

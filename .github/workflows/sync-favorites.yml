@@ -1,0 +1,102 @@
+name: Sync favorites Apple Music → Spotify
+
+# Manual sync of the larger "(some of) my favorite songs" playlist, kept apart
+# from the weekly Essentials sync. Same steps, cache and review issues; its
+# issues are titled with the playlist's name, so the two never mix.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only show what would change (posts the planned changes as a review issue); don't change Spotify"
+        type: boolean
+        default: true
+      force:
+        description: "Ignore cache and re-match every track"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # commit cache back
+  issues: write     # create review issues / comment on re-runs
+
+# Shares the weekly sync's group so the two never push cache commits at once.
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+env:
+  PLAYLIST: "(some of) my favorite songs"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Fail fast on upstream breakage (Apple token scrape, Spotify app
+      # registration) before any cache, Spotify or issue writes happen.
+      - name: Smoke test (Apple Music + Spotify)
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+        run: python3 smoke_test.py
+
+      - name: Apply /override and /accept comments from open review issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 apply_overrides.py
+
+      - name: Run sync
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+        run: |
+          args=(--playlist "$PLAYLIST")
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          if [ "${{ inputs.force }}" = "true" ]; then
+            args+=(--force)
+          fi
+          python3 sync.py "${args[@]}"
+
+      - name: Post review issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 report_to_issue.py
+
+      - name: Upload reports as artifact
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: sync-favorites-reports
+          path: reports/
+          if-no-files-found: ignore
+
+      - name: Commit updated cache
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain cache/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add cache/
+            git commit -m "chore: update sync cache [skip ci]"
+            git push
+          else
+            echo "No cache changes to commit."
+          fi

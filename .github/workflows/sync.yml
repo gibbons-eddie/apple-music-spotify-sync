@@ -60,8 +60,8 @@ jobs:
           SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
         run: |
           # Cron-driven sync targets only "Eddie Gibbons Essentials".
-          # The larger "(some of) my favorite songs" playlist is run
-          # manually by Eddie when needed.
+          # The larger "(some of) my favorite songs" playlist has its own
+          # manual workflow, sync-favorites.yml.
           args=(--playlist "Eddie Gibbons Essentials")
           if [ "${{ inputs.force }}" = "true" ]; then
             args+=(--force)

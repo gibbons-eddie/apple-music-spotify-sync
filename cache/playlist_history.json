@@ -1,133 +1,6 @@
 {
   "Eddie Gibbons Essentials": [
     {
-      "first_synced_at": "2026-10-16T09:25:56+00:00",
-      "last_synced_at": "2026-10-16T09:25:56+00:00",
-      "run": "41",
-      "tracks": [
-        {
-          "apple_id": "6781644634",
-          "name": "Powerlines",
-          "artist": "beabadoobee & Brendan Yates",
-          "uri": "spotify:track:7uvsxYvJwAGTdxMNJrgtbQ"
-        },
-        {
-          "apple_id": "6800139146",
-          "name": "Cabin In The Woods",
-          "artist": "Weston Estate",
-          "uri": "spotify:track:6pWbirkKEw6bvr8rHP1H11"
-        },
-        {
-          "apple_id": "6781074875",
-          "name": "Father To Son",
-          "artist": "Queen",
-          "uri": "spotify:track:6uFv3Vmjp9ajGDE7GEQQkX"
-        },
-        {
-          "apple_id": "785231830",
-          "name": "A National Acrobat",
-          "artist": "Black Sabbath",
-          "uri": "spotify:track:0QuclG0uX1lm9E7uRfVWzc"
-        },
-        {
-          "apple_id": "6813245036",
-          "name": "LUH BIRK",
-          "artist": "Yeat",
-          "uri": "spotify:track:49PmdT1y8jAtTLzw7kOH5K"
-        },
-        {
-          "apple_id": "1708972374",
-          "name": "Gold",
-          "artist": "Cleo Sol",
-          "uri": "spotify:track:1cwQahQmKdmKaCijjdNEv3"
-        },
-        {
-          "apple_id": "1866733075",
-          "name": "Why You Wanna Fight?",
-          "artist": "Bruno Mars",
-          "uri": "spotify:track:3Ac4AjYkqsvop2ydbSAhTX"
-        },
-        {
-          "apple_id": "535572389",
-          "name": "Hot Together",
-          "artist": "The Pointer Sisters",
-          "uri": "spotify:track:2KWhl75cqqKWEqTIHv1Zsd"
-        },
-        {
-          "apple_id": "1501446106",
-          "name": "Back in the Days / Bang (Harry & Erick Bang In Your Face Mix) / Hey Hey (DF's Attention Vocal Mix) [Mixed]",
-          "artist": "Wade, Harry Romero, Erick Morillo & Dennis Ferrer",
-          "uri": ""
-        },
-        {
-          "apple_id": "187447264",
-          "name": "Acabaré Llorando",
-          "artist": "Jeanette",
-          "uri": "spotify:track:5vfmG9J1OZI5pBLhDmq2lN"
-        },
-        {
-          "apple_id": "1457224042",
-          "name": "Ven Porque Te Necesito",
-          "artist": "Los Temerarios",
-          "uri": "spotify:track:4MNfkZ8dtva3cjJ2biqnDS"
-        },
-        {
-          "apple_id": "1710860382",
-          "name": "Igual Que Un Ángel",
-          "artist": "Kali Uchis & Peso Pluma",
-          "uri": "spotify:track:6XaJfhwof7qIgbbXO5tIQI"
-        },
-        {
-          "apple_id": "1696327405",
-          "name": "Lowdown (2023 Remaster)",
-          "artist": "Boz Scaggs",
-          "uri": "spotify:track:5QhikAUv91oMAaFnfKz22u"
-        },
-        {
-          "apple_id": "6815015903",
-          "name": "TTW (Kaytranada Remix)",
-          "artist": "Rochelle Jordan & KAYTRANADA",
-          "uri": "spotify:track:0g5P078vh9JBmieUdZrwF2"
-        },
-        {
-          "apple_id": "6773856156",
-          "name": "For Your Entertainment",
-          "artist": "Ellie Goulding",
-          "uri": "spotify:track:1i1Blr6MbP98bkiiDPM4um"
-        },
-        {
-          "apple_id": "61016765",
-          "name": "Tifa's Theme",
-          "artist": "Nobuo Uematsu",
-          "uri": "spotify:track:76hjP6yrfypRpf82vhNGnr"
-        },
-        {
-          "apple_id": "1715021327",
-          "name": "Oldschool, Baby (Piano Mix)",
-          "artist": "Westbam & Nena",
-          "uri": "spotify:track:1JQwD4eYat7xbShs74ZUbJ"
-        },
-        {
-          "apple_id": "1645128759",
-          "name": "Love Comes Quickly",
-          "artist": "Pet Shop Boys",
-          "uri": "spotify:track:7gpg8xck65nC8JhT1hElHL"
-        },
-        {
-          "apple_id": "252606600",
-          "name": "Nothin' Else",
-          "artist": "Justin Timberlake",
-          "uri": "spotify:track:5r757MKjSoampJi977D1QO"
-        },
-        {
-          "apple_id": "6812461292",
-          "name": "Geothermal Jungle",
-          "artist": "Gordy Haab",
-          "uri": "spotify:track:0L1ei8JZk0q9JOtssavuyr"
-        }
-      ]
-    },
-    {
       "first_synced_at": "2026-10-23T09:42:05+00:00",
       "last_synced_at": "2026-10-23T09:42:05+00:00",
       "run": "42",
@@ -1521,6 +1394,133 @@
           "name": "Drive",
           "artist": "The Cars",
           "uri": "spotify:track:2lFFiNm0XtgJ6wkdncTB4k"
+        },
+        {
+          "apple_id": "1440953990",
+          "name": "Wonderful Christmastime (Full Length Version)",
+          "artist": "Paul McCartney",
+          "uri": "spotify:track:0IGy2u7Z9q47Z7zATU3baT"
+        }
+      ]
+    },
+    {
+      "first_synced_at": "2026-12-18T10:54:34+00:00",
+      "last_synced_at": "2026-12-18T10:54:34+00:00",
+      "run": "54",
+      "tracks": [
+        {
+          "apple_id": "274711374",
+          "name": "Glad to Know You (Todd Terje Re-Edit)",
+          "artist": "Chaz Jankel",
+          "uri": ""
+        },
+        {
+          "apple_id": "952836",
+          "name": "To Have and Not to Hold",
+          "artist": "Madonna",
+          "uri": "spotify:track:0koXhZM2nyHAJ6fmGWCprN"
+        },
+        {
+          "apple_id": "6835598169",
+          "name": "Superstar",
+          "artist": "Maeta",
+          "uri": "spotify:track:0pwsSPpKWAkvJZsNI3Btu4"
+        },
+        {
+          "apple_id": "6773775295",
+          "name": "the feeling",
+          "artist": "Steve Lacy",
+          "uri": "spotify:track:1OWBh1eVxUdA1Z6UA8r4nh"
+        },
+        {
+          "apple_id": "1440637318",
+          "name": "Driven to Tears (Remastered 2003)",
+          "artist": "The Police",
+          "uri": "spotify:track:3ixzqclumr9K5ZY8xcdo0O"
+        },
+        {
+          "apple_id": "1655225568",
+          "name": "Dirty New Yorker (feat. Havoc & Prodigy) [From H.N.I.C. Part 2 Sessions]",
+          "artist": "Mobb Deep",
+          "uri": "spotify:track:3SuRcttMiKj4kqDqNf8DnJ"
+        },
+        {
+          "apple_id": "1474185453",
+          "name": "Sober",
+          "artist": "TOOL",
+          "uri": "spotify:track:6DyywdbmTzlmXBzG9ym7Rt"
+        },
+        {
+          "apple_id": "1339560693",
+          "name": "Domination",
+          "artist": "Band Maid",
+          "uri": "spotify:track:2VxoDPnyxNF976DK9rlVU6"
+        },
+        {
+          "apple_id": "6831729739",
+          "name": "MONEY (feat. Artie 5ive)",
+          "artist": "Nemzzz",
+          "uri": "spotify:track:579etRVYnWqRJMmue4cOxc"
+        },
+        {
+          "apple_id": "6842594075",
+          "name": "War Hero",
+          "artist": "Don Toliver",
+          "uri": "spotify:track:1MH9aXI1L3NewjNZo9Um5P"
+        },
+        {
+          "apple_id": "1567836465",
+          "name": "Aquí Está Tu Caldo",
+          "artist": "Daddy Yankee",
+          "uri": "spotify:track:0pHxl604r0OYmGdMNtbTyY"
+        },
+        {
+          "apple_id": "1685954758",
+          "name": "CLOWN",
+          "artist": "The Ghostbusters",
+          "uri": "spotify:track:6EIfYhCcXDjx7pBiWvHphe"
+        },
+        {
+          "apple_id": "1443276851",
+          "name": "January (feat. Jamie Woon) [Kaytranada Edition]",
+          "artist": "Disclosure",
+          "uri": "spotify:track:2W0PgbJmayLcgbSyqGDqjq"
+        },
+        {
+          "apple_id": "1730069458",
+          "name": "4eva",
+          "artist": "Shygirl, Empress Of & Kingdom",
+          "uri": "spotify:track:2TxbtBLtb1SW0E4LCI8CKu"
+        },
+        {
+          "apple_id": "1434891881",
+          "name": "100% Pure Love",
+          "artist": "Crystal Waters",
+          "uri": "spotify:track:0dfQwyoZoS9LgQiU6AJO7f"
+        },
+        {
+          "apple_id": "1759412030",
+          "name": "French Dip",
+          "artist": "Psychic Mirrors",
+          "uri": "spotify:track:55JkJrxtTzB2WHvUXOw8s1"
+        },
+        {
+          "apple_id": "697196125",
+          "name": "Veridis Quo",
+          "artist": "Daft Punk",
+          "uri": "spotify:track:2LD2gT7gwAurzdQDQtILds"
+        },
+        {
+          "apple_id": "1088528666",
+          "name": "Drive",
+          "artist": "The Cars",
+          "uri": "spotify:track:2lFFiNm0XtgJ6wkdncTB4k"
+        },
+        {
+          "apple_id": "42017914",
+          "name": "Te Extraño",
+          "artist": "Luis Miguel",
+          "uri": "spotify:track:1uSRXFGgEkukRZIa9WsX52"
         },
         {
           "apple_id": "1440953990",

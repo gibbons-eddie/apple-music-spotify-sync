@@ -16,6 +16,10 @@ ISSUE_LABEL = "auto-sync-review"
 # Re-runs within this window comment on the latest open review issue instead
 # of opening a new one (e.g. manual re-triggers while debugging).
 CLUSTER_WINDOW = timedelta(hours=12)
+# GitHub rejects issue bodies over 65,536 characters; a first sync of a big
+# playlist can plan hundreds of changes, so long song lists are cut here (the
+# full report is in the run's artifact).
+MAX_LISTED_CHANGES = 150
 
 
 def _track_id(uri: str) -> str:
@@ -56,24 +60,40 @@ def _this_run_ids(report: dict) -> set[str]:
     return ids
 
 
+def playlist_names(report: dict) -> list[str]:
+    return [p["name"] for p in report.get("playlists", []) if p.get("name")]
+
+
+def pending_for_report(report: dict, pending: dict) -> dict:
+    """Only the pending entries of the playlists this run synced, so the weekly
+    Essentials issue doesn't list (or get opened for) the favorites playlist's
+    items, and vice versa."""
+    names = set(playlist_names(report))
+    return {aid: e for aid, e in pending.items() if e.get("playlist") in names}
+
+
 def prior_pending(report: dict, pending: dict) -> dict:
     """Pending entries not already shown as this run's uncertain items."""
     shown = _this_run_ids(report)
     return {aid: e for aid, e in pending.items() if aid not in shown}
 
 
-def _render_changes(changes: dict | None) -> list[str]:
+def _render_changes(changes: dict | None, dry_run: bool = False) -> list[str]:
     """Song-level added/removed lists (empty when nothing changed)."""
     if not changes:
         return []
     lines: list[str] = []
-    for label, key in (("Added", "added"), ("Removed", "removed")):
+    labels = (("Would add", "added"), ("Would remove", "removed")) if dry_run else (("Added", "added"), ("Removed", "removed"))
+    for label, key in labels:
         tracks = changes.get(key, [])
         if tracks:
             lines.append(f"- **{label} ({len(tracks)}):**")
-            lines.extend(f"  - {t['name']} — {t['artist']}" for t in tracks)
+            lines.extend(f"  - {t['name']} — {t['artist']}" for t in tracks[:MAX_LISTED_CHANGES])
+            if len(tracks) > MAX_LISTED_CHANGES:
+                lines.append(f"  - … and {len(tracks) - MAX_LISTED_CHANGES} more "
+                             "(full list in the run's reports artifact)")
     if changes.get("reordered"):
-        lines.append(f"- **Reordered:** {changes['reordered']} moves")
+        lines.append(f"- **{'Would reorder' if dry_run else 'Reordered'}:** {changes['reordered']} moves")
     return lines
 
 
@@ -97,13 +117,15 @@ def _render_errors(report: dict) -> list[str]:
 def _render_run_changes(report: dict) -> list[str]:
     """What each successful playlist sync changed on Spotify this run."""
     lines: list[str] = []
+    dry_run = bool(report.get("dry_run"))
     for p in report.get("playlists", []):
         if p.get("error") or "resolved" not in p:
             continue
+        status = "dry run, nothing changed on Spotify" if dry_run else "synced"
         lines.append(
-            f"**{p['name']}** — synced, {p['resolved']}/{p.get('apple_count', 0)} resolved"
+            f"**{p['name']}** — {status}, {p['resolved']}/{p.get('apple_count', 0)} resolved"
         )
-        changed = _render_changes(p.get("changes"))
+        changed = _render_changes(p.get("changes"), dry_run)
         lines.extend(changed or ["- No changes to Spotify."])
         lines.append("")
     return lines
@@ -236,6 +258,10 @@ def render_issue_body(report: dict, pending: dict) -> str:
     lines: list[str] = []
     lines.append(f"_Generated {report.get('generated_at', '?')}_")
     lines.append("")
+    if report.get("dry_run"):
+        lines.append("**Dry run:** nothing was changed on Spotify and nothing was saved. "
+                     "The changes below are what a real run would make.")
+        lines.append("")
     lines.extend(_render_errors(report))
     lines.extend(_render_alerts(report))
     lines.append(f"- **Unmatched:** {total_unmatched}")
@@ -256,7 +282,7 @@ def render_issue_body(report: dict, pending: dict) -> str:
     lines.extend(_render_pending(prior))
     run_changes = _render_run_changes(report)
     if run_changes:
-        lines.append("## Spotify changes this run")
+        lines.append("## Planned Spotify changes" if report.get("dry_run") else "## Spotify changes this run")
         lines.extend(run_changes)
 
     return "\n".join(lines).rstrip() + "\n"
@@ -267,7 +293,8 @@ def render_rerun_comment(report: dict, pending: dict, run_number: str) -> str:
     prior = prior_pending(report, pending)
     run = f" #{run_number}" if run_number else ""
 
-    lines = [f"## Re-run{run} — {_display_time(report)}", ""]
+    kind = "Dry run" if report.get("dry_run") else "Re-run"
+    lines = [f"## {kind}{run} — {_display_time(report)}", ""]
     lines.extend(_render_run_changes(report))
     lines.extend(_render_errors(report))
     lines.extend(_render_alerts(report))
@@ -315,20 +342,28 @@ def _gh(*args: str) -> str:
     return result.stdout.strip()
 
 
-def find_cluster_parent(repo: str, now: datetime) -> str | None:
-    """Newest open review issue created within CLUSTER_WINDOW, if any."""
+def title_prefix(report: dict) -> str:
+    """Issue titles name the playlist(s), so each playlist gets its own issues."""
+    return f"Sync review needed — {' + '.join(playlist_names(report)) or '?'} —"
+
+
+def find_cluster_parent(repo: str, now: datetime, report: dict) -> str | None:
+    """Newest open review issue for the same playlist(s) created within
+    CLUSTER_WINDOW, if any."""
     out = _gh(
         "issue", "list",
         "--repo", repo,
         "--label", ISSUE_LABEL,
         "--state", "open",
-        "--json", "number,createdAt",
+        "--json", "number,createdAt,title",
         "--limit", "200",
     )
     issues = json.loads(out) if out else []
+    prefix = title_prefix(report)
     recent = [
         i for i in issues
-        if now - review_state.parse_ts(i["createdAt"]) <= CLUSTER_WINDOW
+        if i.get("title", "").startswith(prefix)
+        and now - review_state.parse_ts(i["createdAt"]) <= CLUSTER_WINDOW
     ]
     if not recent:
         return None
@@ -346,8 +381,9 @@ def main():
         return 0
 
     report = json.loads(REPORT_FILE.read_text())
-    pending = review_state.load_pending()
-    needs_review = has_review_items(report, pending)
+    pending = pending_for_report(report, review_state.load_pending())
+    # A dry run is a request to see the planned changes, so it always posts.
+    needs_review = has_review_items(report, pending) or bool(report.get("dry_run"))
     run_number = os.environ.get("GITHUB_RUN_NUMBER", "")
     repo = os.environ.get("GITHUB_REPOSITORY")
 
@@ -355,7 +391,7 @@ def main():
         # A clean run normally posts nothing. But if it's a re-run within the
         # cluster window of an open review issue, record the outcome there so
         # the thread shows how that issue resolved.
-        parent = find_cluster_parent(repo, datetime.now(timezone.utc)) if repo else None
+        parent = find_cluster_parent(repo, datetime.now(timezone.utc), report) if repo else None
         if not parent:
             print("Report is clean (no errors, alerts, unmatched, uncertain or pending). Nothing to post.")
             return 0
@@ -373,13 +409,15 @@ def main():
         print(render_issue_body(report, pending))
         return 0
 
-    title = f"Sync review needed — {_display_time(report)}"
+    title = f"{title_prefix(report)} {_display_time(report)}"
+    if report.get("dry_run"):
+        title += " (dry run)"
     if run_number:
         title += f" — run #{run_number}"
 
     body = ""
     try:
-        parent = find_cluster_parent(repo, datetime.now(timezone.utc))
+        parent = find_cluster_parent(repo, datetime.now(timezone.utc), report)
         if parent:
             body = render_rerun_comment(report, pending, run_number)
             _gh("issue", "comment", parent, "--repo", repo, "--body", body)
